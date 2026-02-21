@@ -1,0 +1,25 @@
+{
+  "name": "superrobotina-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard de SuperRobotina - Panel de control para MASolutions",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8081",
+    "build": "echo 'Static site ready for deployment'",
+    "deploy": "echo 'Deploy to GitHub Pages or your server'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asistentemelgo/superrobotina-dashboard.git"
+  },
+  "keywords": [
+    "dashboard",
+    "openclaw",
+    "whatsapp-bot",
+    "melgoza",
+    "masolutions"
+  ],
+  "author": "SuperRobotina",
+  "license": "MIT",
+  "homepage": "https://dashboard.masolutions.cloud"
+}

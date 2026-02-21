@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperRobotina Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid #0f3460;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1em;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.2);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        
+        .card-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .metric:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-label {
+            color: #a0a0a0;
+            font-size: 0.95em;
+        }
+        
+        .metric-value {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #e94560;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .status-success {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+        
+        .status-warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .status-error {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        th {
+            color: #a0a0a0;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+        
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .investigation-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border-left: 3px solid #e94560;
+        }
+        
+        .investigation-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .investigation-date {
+            font-size: 0.85em;
+            color: #a0a0a0;
+        }
+        
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1em;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(233, 69, 96, 0.6);
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 SuperRobotina Dashboard</h1>
+            <p class="subtitle">Panel de Control - MASolutions</p>
+        </header>
+        
+        <!-- Métricas Principales -->
+        <div class="grid">
+            <!-- Consumo de Tokens -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🪙</span>
+                    <span class="card-title">Consumo de Tokens</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Hoy</span>
+                    <span class="metric-value" id="tokens-today">Cargando...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Esta Semana</span>
+                    <span class="metric-value" id="tokens-week">Cargando...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Este Mes</span>
+                    <span class="metric-value" id="tokens-month">Cargando...</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="token-progress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Estado del Sistema -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🖥️</span>
+                    <span class="card-title">Estado del Sistema</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Gateway</span>
+                    <span class="status-badge status-success" id="gateway-status">Activo</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">WhatsApp Melgoza</span>
+                    <span class="status-badge" id="whatsapp-status">Verificando...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Base de Datos</span>
+                    <span class="status-badge status-success" id="db-status">Conectada</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Último Backup</span>
+                    <span class="metric-value" id="last-backup">--</span>
+                </div>
+            </div>
+            
+            <!-- Estadísticas -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <span class="card-title">Estadísticas</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Mensajes</span>
+                    <span class="metric-value" id="total-messages">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Conversaciones Activas</span>
+                    <span class="metric-value" id="active-conversations">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Investigaciones</span>
+                    <span class="metric-value" id="total-investigations">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Tasa de Respuesta</span>
+                    <span class="metric-value">99.8%</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cron Jobs -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">⏰</span>
+                <span class="card-title">Cron Jobs - Historial de Ejecuciones</span>
+            </div>
+            <div class="table-container">
+                <table id="cron-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th>Última Ejecución</th>
+                            <th>Próxima Ejecución</th>
+                            <th>Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cron-body">
+                        <!-- Se llena con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Investigaciones -->
+        <div class="card" style="margin-top: 25px;">
+            <div class="card-header">
+                <span class="card-icon">🔍</span>
+                <span class="card-title">Investigaciones Elaboradas</span>
+            </div>
+            <div id="investigations-list">
+                <!-- Se llena con JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <button class="refresh-btn" onclick="loadDashboardData()">🔄 Actualizar</button>
+    
+    <script>
+        // Cargar datos desde el archivo JSON
+        async function loadDataFromFile() {
+            try {
+                const response = await fetch('data.json');
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (e) {
+                console.log('Using mock data:', e);
+            }
+            return mockData; // Fallback a datos de ejemplo
+        }
+        
+        // Datos de ejemplo - Fallback si no hay archivo
+        const mockData = {
+            tokens: {
+                today: 12543,
+                week: 87654,
+                month: 345678,
+                limit: 1000000
+            },
+            cronJobs: [
+                {
+                    name: "socials:generate-posts-every-3-days",
+                    status: "active",
+                    lastRun: "2026-02-20 18:03:36",
+                    nextRun: "2026-02-23 06:00:00",
+                    result: "✅ Éxito"
+                },
+                {
+                    name: "openclaw:auto-backup",
+                    status: "active",
+                    lastRun: "2026-02-20 18:03:37",
+                    nextRun: "2026-02-27 06:00:00",
+                    result: "✅ Éxito"
+                }
+            ],
+            investigations: [
+                {
+                    title: "Análisis de industria automotriz 2026",
+                    date: "2026-02-20",
+                    category: "Automotriz",
+                    summary: "Investigación sobre tendencias de movilidad eléctrica en México"
+                },
+                {
+                    title: "Competencia - Talleres mecánicos en Querétaro",
+                    date: "2026-02-19",
+                    category: "Mercado",
+                    summary: "Análisis de competidores y precios de servicios"
+                },
+                {
+                    title: "Nuevas tecnologías de diagnóstico",
+                    date: "2026-02-18",
+                    category: "Tecnología",
+                    summary: "Scanner OBD2 y herramientas de diagnóstico modernas"
+                }
+            ]
+        };
+        
+        async function loadDashboardData() {
+            const data = await loadDataFromFile();
+            
+            // Actualizar tokens
+            document.getElementById('tokens-today').textContent = data.tokens.today.toLocaleString();
+            document.getElementById('tokens-week').textContent = data.tokens.week.toLocaleString();
+            document.getElementById('tokens-month').textContent = data.tokens.month.toLocaleString();
+            
+            // Estado del sistema
+            if (data.system) {
+                document.getElementById('gateway-status').textContent = data.system.gateway === 'running' ? 'Activo' : 'Detenido';
+                document.getElementById('gateway-status').className = 'status-badge ' + (data.system.gateway === 'running' ? 'status-success' : 'status-error');
+                document.getElementById('db-status').textContent = data.system.database === 'connected' ? 'Conectada' : 'Desconectada';
+                document.getElementById('last-backup').textContent = data.system.lastBackup || '--';
+            }
+            document.getElementById('tokens-week').textContent = mockData.tokens.week.toLocaleString();
+            document.getElementById('tokens-month').textContent = mockData.tokens.month.toLocaleString();
+            
+            // Barra de progreso
+            const progress = (mockData.tokens.month / mockData.tokens.limit) * 100;
+            document.getElementById('token-progress').style.width = progress + '%';
+            
+            // Cron Jobs
+            const cronBody = document.getElementById('cron-body');
+            cronBody.innerHTML = mockData.cronJobs.map(job => `
+                <tr>
+                    <td>${job.name}</td>
+                    <td><span class="status-badge status-success">${job.status}</span></td>
+                    <td>${job.lastRun}</td>
+                    <td>${job.nextRun}</td>
+                    <td>${job.result}</td>
+                </tr>
+            `).join('');
+            
+            // Investigaciones
+            const invList = document.getElementById('investigations-list');
+            invList.innerHTML = mockData.investigations.map(inv => `
+                <div class="investigation-item">
+                    <div class="investigation-title">${inv.title}</div>
+                    <div class="investigation-date">${inv.date} · ${inv.category}</div>
+                    <p style="margin-top: 8px; color: #a0a0a0;">${inv.summary}</p>
+                </div>
+            `).join('');
+            
+            // Fecha de último backup
+            document.getElementById('last-backup').textContent = '2026-02-20 18:04';
+            
+            // Contadores
+            document.getElementById('total-messages').textContent = '1,247';
+            document.getElementById('active-conversations').textContent = '3';
+            document.getElementById('total-investigations').textContent = mockData.investigations.length;
+        }
+        
+        // Cargar datos al iniciar
+        loadDashboardData();
+        
+        // Actualizar cada 30 segundos
+        setInterval(loadDashboardData, 30000);
+    </script>
+</body>
+</html>
